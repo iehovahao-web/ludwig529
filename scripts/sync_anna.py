@@ -1,6 +1,6 @@
 """Sync the owner's public Anna playlist without credentials or title guessing.
 
-Run from the existing monitoring task. Failures preserve the last good snapshot.
+Append newly verified public playlist IDs. Failures preserve the last good snapshot.
 This script does not deploy or modify YouTube.
 """
 import concurrent.futures
@@ -82,27 +82,31 @@ def public_item(video_id):
 
 
 def main():
-    ids = playlist_ids(fetch(SOURCE))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        verified = list(pool.map(public_item, ids))
     old = json.loads(DEST.read_text())
-    # Preserve older verified entries if the public playlist happens to omit them.
+    if old['source'] != SOURCE or not old['items']:
+        raise ValueError('Unexpected baseline')
     items = {item['id']: item for item in old['items']}
-    items.update({item['id']: item for item in verified})
-    new = dict(old, items=sorted(items.values(), key=lambda item: item['published_at'], reverse=True),
-               fetched_at=dt.datetime.now(dt.timezone.utc).isoformat(), source=SOURCE,
-               sync_method='public_playlist_and_public_watch_pages',
-               public_playlist_verified_count=len(verified), complete_series_verified=True,
-               automatic_updates_enabled=False)
-    if new['items'] == old['items'] and old.get('sync_method') == new['sync_method']:
-        print('Local snapshot already matches public series; verified', len(verified))
-        print('Publication is NOT verified: compare anna-videos.json with origin/main and the live site even when local content is unchanged.')
+    if len(items) != len(old['items']):
+        raise ValueError('Duplicate baseline ID')
+    ids = playlist_ids(fetch(SOURCE))
+    if not set(ids).intersection(items) or len(ids) < old.get('public_playlist_verified_count', 0):
+        raise ValueError('Incomplete or unrelated response, preserving snapshot')
+    missing = [i for i in ids if i not in items]
+    if not missing and old.get('automatic_updates_enabled') is True:
+        print('No additions;', len(ids), 'playlist IDs and', len(items), 'archived IDs')
         return
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        for item in pool.map(public_item, missing):
+            items[item['id']] = item
+    if not set(ids).issubset(items):
+        raise ValueError('Unverified IDs')
+    new = dict(old, items=sorted(items.values(), key=lambda i: dt.datetime.fromisoformat(i['published_at']), reverse=True),
+               fetched_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+               public_playlist_verified_count=len(ids), automatic_updates_enabled=True)
     temp = DEST.with_suffix('.tmp')
     temp.write_text(json.dumps(new, ensure_ascii=False, indent=2) + '\n')
     temp.replace(DEST)
-    print('Verified public playlist:', len(verified), 'Website entries:', len(new['items']))
-    print('Added:', ', '.join(sorted(set(items) - {item['id'] for item in old['items']})))
+    print('Added',len(missing),'total',len(items))
 
 
 if __name__ == '__main__':
