@@ -514,9 +514,9 @@
       "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
     }
   ],
-  "fetched_at": "2026-12-16T05:19:19.126040+00:00",
+  "fetched_at": "2026-12-16T05:47:12.765012+00:00",
   "complete_series_verified": true,
-  "automatic_updates_enabled": false,
+  "automatic_updates_enabled": true,
   "source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE",
   "sync_method": "public_playlist_and_public_watch_pages",
   "public_playlist_verified_count": 55
