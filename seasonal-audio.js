@@ -29,6 +29,40 @@
     }
   };
 
+
+  // Retain only a recent position in this tab. Never start media without a user action.
+  function checkpoint(media, id) {
+    const key = 'lc-resume-1:' + id;
+    let savedAt = 0;
+    const forget = () => { try { sessionStorage.removeItem(key); } catch (_) {} };
+    function save() {
+      if (media.ended || media.currentTime < 1) return forget();
+      if (media.seeking || media.paused || !Number.isFinite(media.duration)) return;
+      const now = Date.now();
+      if (now - savedAt < 3000) return;
+      try { sessionStorage.setItem(key, JSON.stringify([now, media.currentTime])); } catch (_) {}
+      savedAt = now;
+    }
+    media.addEventListener('timeupdate', save);
+    media.addEventListener('ended', forget);
+    return { forget, restore() {
+      let entry;
+      try { entry = JSON.parse(sessionStorage.getItem(key)); } catch (_) {}
+      forget();
+      if (!Array.isArray(entry)) return;
+      const [when, time] = entry;
+      if (!Number.isFinite(when) || Date.now() < when || Date.now() - when > 900000 ||
+          !Number.isFinite(time) || time < 1 || media.currentTime > 0.25) return;
+      function seek() {
+        if (media.currentTime <= 0.25 && time < media.duration - 1) {
+          try { media.currentTime = time; } catch (_) {}
+        }
+      }
+      if (media.readyState >= 1) seek();
+      else media.addEventListener('loadedmetadata', seek, {once:true});
+    }};
+  }
+  let progress;
   let enabled = false;
   let halloweenAudio;
   let halloweenState = 'idle';
@@ -148,6 +182,7 @@
   function ensureChristmasAudio() {
     if (!jingleAudio) {
       jingleAudio = new Audio(JINGLE_AUDIO_SRC);
+      progress = checkpoint(jingleAudio, 'christmas-jingle');
       jingleAudio.loop = true;
       jingleAudio.preload = 'auto';
       jingleAudio.volume = JINGLE_LEVEL;
@@ -199,6 +234,7 @@
     if (restart) {
       audio.pause();
       try { audio.currentTime = 0; } catch (_) {}
+      progress.restore();
     }
     if (!audio.paused) return;
     const request = ++jingleRequest;
@@ -270,6 +306,7 @@
     }));
     if (!enabled) {
       stopHalloween(true);
+      progress?.forget();
       stopChristmas(true);
       return;
     }

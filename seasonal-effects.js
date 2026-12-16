@@ -422,7 +422,8 @@
   }
 
   function addChristmas(layer, compact) {
-    const snowCount = compact ? 36 : 96;
+    const touch = matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 1;
+    const snowCount = compact || touch ? 36 : 96;
     for (let index = 0; index < snowCount; index += 1) {
       const snow = image('seasonal-particle seasonal-snow', 'openclipart-snowflake.svg');
       const direction = index % 2 ? -1 : 1;

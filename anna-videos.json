@@ -1,6 +1,141 @@
 {
   "items": [
     {
+      "id": "6jvHipj1cJw",
+      "title": "车还没修好，心先动了",
+      "published": "2026-12-16",
+      "published_at": "2026-12-16T00:01:00+00:00",
+      "url": "https://www.youtube.com/watch?v=6jvHipj1cJw",
+      "thumb": "https://i.ytimg.com/vi/6jvHipj1cJw/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "N-3Igzh_H5s",
+      "title": "把好心情，骑进夕阳里",
+      "published": "2026-12-15",
+      "published_at": "2026-12-15T00:00:28+00:00",
+      "url": "https://www.youtube.com/watch?v=N-3Igzh_H5s",
+      "thumb": "https://i.ytimg.com/vi/N-3Igzh_H5s/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "npsCkC2CzNU",
+      "title": "和你，把日常过成笑场",
+      "published": "2026-12-13",
+      "published_at": "2026-12-13T00:00:25+00:00",
+      "url": "https://www.youtube.com/watch?v=npsCkC2CzNU",
+      "thumb": "https://i.ytimg.com/vi/npsCkC2CzNU/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "6amS81-DkjY",
+      "title": "靠近一点，夜就安静了",
+      "published": "2026-12-11",
+      "published_at": "2026-12-11T00:00:10+00:00",
+      "url": "https://www.youtube.com/watch?v=6amS81-DkjY",
+      "thumb": "https://i.ytimg.com/vi/6amS81-DkjY/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "f4ZI7ZDwK5M",
+      "title": "这个“朵朵”，是谁？",
+      "published": "2026-12-10",
+      "published_at": "2026-12-10T00:00:22+00:00",
+      "url": "https://www.youtube.com/watch?v=f4ZI7ZDwK5M",
+      "thumb": "https://i.ytimg.com/vi/f4ZI7ZDwK5M/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "u4Y1qIzl2Wc",
+      "title": "推开门，刚好是你",
+      "published": "2026-12-09",
+      "published_at": "2026-12-09T00:00:22+00:00",
+      "url": "https://www.youtube.com/watch?v=u4Y1qIzl2Wc",
+      "thumb": "https://i.ytimg.com/vi/u4Y1qIzl2Wc/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "4xn0ES1wfEY",
+      "title": "三个人，把色彩穿上身",
+      "published": "2026-12-08",
+      "published_at": "2026-12-08T00:00:39+00:00",
+      "url": "https://www.youtube.com/watch?v=4xn0ES1wfEY",
+      "thumb": "https://i.ytimg.com/vi/4xn0ES1wfEY/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "JyliKtsU2gA",
+      "title": "这束花，送得有点意外",
+      "published": "2026-12-04",
+      "published_at": "2026-12-04T00:00:10+00:00",
+      "url": "https://www.youtube.com/watch?v=JyliKtsU2gA",
+      "thumb": "https://i.ytimg.com/vi/JyliKtsU2gA/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "bPbxj3O9U6w",
+      "title": "这场面试，从门口开始",
+      "published": "2026-12-02",
+      "published_at": "2026-12-02T00:00:18+00:00",
+      "url": "https://www.youtube.com/watch?v=bPbxj3O9U6w",
+      "thumb": "https://i.ytimg.com/vi/bPbxj3O9U6w/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "3Xs_pFdAU7U",
+      "title": "海风作伴，一路向蓝",
+      "published": "2026-12-01",
+      "published_at": "2026-12-01T00:00:36+00:00",
+      "url": "https://www.youtube.com/watch?v=3Xs_pFdAU7U",
+      "thumb": "https://i.ytimg.com/vi/3Xs_pFdAU7U/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "zStiueBWpY0",
+      "title": "三个人，把海风带上路",
+      "published": "2026-11-30",
+      "published_at": "2026-11-30T00:00:08+00:00",
+      "url": "https://www.youtube.com/watch?v=zStiueBWpY0",
+      "thumb": "https://i.ytimg.com/vi/zStiueBWpY0/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "Tw233jg0KSA",
+      "title": "把云上的时光慢下来",
+      "published": "2026-11-29",
+      "published_at": "2026-11-29T00:00:13+00:00",
+      "url": "https://www.youtube.com/watch?v=Tw233jg0KSA",
+      "thumb": "https://i.ytimg.com/vi/Tw233jg0KSA/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "p2voRjoUY8Y",
+      "title": "先放下平板，陪我闹一会",
+      "published": "2026-11-28",
+      "published_at": "2026-11-28T00:00:07+00:00",
+      "url": "https://www.youtube.com/watch?v=p2voRjoUY8Y",
+      "thumb": "https://i.ytimg.com/vi/p2voRjoUY8Y/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "-CNtiCOFRLA",
+      "title": "嗓门最大的动物，找到了",
+      "published": "2026-11-26",
+      "published_at": "2026-11-26T00:00:08+00:00",
+      "url": "https://www.youtube.com/watch?v=-CNtiCOFRLA",
+      "thumb": "https://i.ytimg.com/vi/-CNtiCOFRLA/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "bgpeYIO2Gks",
+      "title": "这药，到底给谁吃？",
+      "published": "2026-11-25",
+      "published_at": "2026-11-25T00:00:20+00:00",
+      "url": "https://www.youtube.com/watch?v=bgpeYIO2Gks",
+      "thumb": "https://i.ytimg.com/vi/bgpeYIO2Gks/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
       "id": "cyD5RNoU0Fw",
       "title": "把车开进云端彩虹",
       "published": "2026-11-24",
@@ -379,10 +514,10 @@
       "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
     }
   ],
-  "fetched_at": "2026-11-24T00:50:44.966624+00:00",
+  "fetched_at": "2026-12-16T05:19:19.126040+00:00",
   "complete_series_verified": true,
   "automatic_updates_enabled": false,
   "source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE",
   "sync_method": "public_playlist_and_public_watch_pages",
-  "public_playlist_verified_count": 40
+  "public_playlist_verified_count": 55
 }

@@ -2,9 +2,22 @@
   const root = document.querySelector('#anna-videos');
   if (!root) return;
   try {
-    const response = await fetch('anna-videos.json?checked=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(12000) });
-    if (!response.ok) throw Error();
-    const data = await response.json();
+    async function read(url, timeout) {
+      const r = await fetch(url, {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(timeout)});
+      if (!r.ok) throw Error();
+      const j = await r.json();
+      if (j.source !== 'https://www.youtube.com/playlist?list=PLEBUD8yO9qkE' || !Array.isArray(j.items) || !j.items.length ||
+          !j.items.every(v => v && /^[\w-]{11}$/.test(v.id) && typeof v.title === 'string' && v.title.trim() && Number.isFinite(Date.parse(v.published_at))) ||
+          new Set(j.items.map(v => v.id)).size !== j.items.length) throw Error();
+      return j;
+    }
+    // A scheduled Actions push may precede a Pages build. Read just the public JSON, never executable content.
+    const snapshot = read('anna-videos.json?checked=' + Date.now(), 8000).catch(() => null);
+    const latest = read('https://raw.githubusercontent.com/iehovahao-web/ludwig529/main/anna-videos.json', 3500).catch(() => null);
+    const [base, remote] = await Promise.all([snapshot, latest]);
+    const keys = new Set(remote?.items.map(v => v.id));
+    const data = remote && (!base || (base.items.every(v => keys.has(v.id)) && Date.parse(remote.fetched_at) >= Date.parse(base.fetched_at))) ? remote : base;
+    if (!data) throw Error();
     const fragment = document.createDocumentFragment();
     const dates = [];
     for (const v of data.items) {

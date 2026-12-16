@@ -71,3 +71,11 @@
   .seasonal-caption-christmas{padding-left:31px;padding-right:31px}.seasonal-caption-christmas-lights{left:14px;right:18px;top:25px;width:calc(100% - 32px);height:42px}.seasonal-caption-bulbs{left:39px;right:42px;top:28px;height:29px}.seasonal-caption-bulbs i{width:5px;height:8px}.seasonal-caption-mistletoe{left:-5px;top:16px;width:46px;height:46px}.seasonal-caption-bow{right:1px;top:26px;width:38px;height:30px}.seasonal-caption-christmas .seasonal-caption-candy-cane{left:-2px;bottom:-3px;width:23px;height:38px}.seasonal-caption-christmas .seasonal-caption-candy-cane.is-right{display:none}
 }
 @media(prefers-reduced-motion:reduce){.seasonal-theme-christmas .seasonal-snow{top:var(--start-y);transform:translate(-50%,-50%) scale(var(--scale))}.seasonal-santa-flight{right:2vw;opacity:.72;transform:none;scale:.72}.seasonal-snow-burst{display:none!important}}
+
+@media (any-pointer: coarse) {
+  .seasonal-theme-christmas .seasonal-snow:nth-child(n) {filter:none}
+  .seasonal-winter-trees .seasonal-tree-image {animation:none;filter:none}
+  .seasonal-theme-christmas .seasonal-santa-flight {filter:none}
+}
+/* Suspend the decorative Christmas layer only while the site's own video plays. */
+.seasonal-layer.seasonal-theme-christmas.media-focus { display:none !important }
