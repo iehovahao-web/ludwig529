@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "id": "mB4uBaiq7-E",
+      "title": "旧列车里，开出一片花海",
+      "published": "2026-12-20",
+      "published_at": "2026-12-20T00:00:04+00:00",
+      "url": "https://www.youtube.com/watch?v=mB4uBaiq7-E",
+      "thumb": "https://i.ytimg.com/vi/mB4uBaiq7-E/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
       "id": "6jvHipj1cJw",
       "title": "车还没修好，心先动了",
       "published": "2026-12-16",
@@ -514,10 +523,10 @@
       "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
     }
   ],
-  "fetched_at": "2026-12-16T05:47:12.765012+00:00",
+  "fetched_at": "2026-12-21T16:07:52.352438+00:00",
   "complete_series_verified": true,
   "automatic_updates_enabled": true,
   "source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE",
   "sync_method": "public_playlist_and_public_watch_pages",
-  "public_playlist_verified_count": 55
+  "public_playlist_verified_count": 56
 }
