@@ -3,11 +3,12 @@
 Append newly verified public playlist IDs. Failures preserve the last good snapshot.
 This script does not deploy or modify YouTube.
 """
-import concurrent.futures
+import xml.etree.ElementTree as ET
 import datetime as dt
 import json
 import re
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 CHANNEL = 'UCH7-Q5WBzE0G4BZdjtjOw-Q'
@@ -59,22 +60,53 @@ def playlist_ids(html):
     return ids
 
 
+def channel_items():
+    # The public channel feed is a recent window, never a playlist or a deletion list.
+    root = ET.fromstring(fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL))
+    atom = '{http://www.w3.org/2005/Atom}'
+    yt = '{http://www.youtube.com/xml/schemas/2015}'
+    owner = 'https://www.youtube.com/channel/' + CHANNEL
+    if (root.tag != atom + 'feed' or root.findtext(yt + 'channelId') not in (CHANNEL, CHANNEL[2:])
+            or root.findtext(atom + 'author/' + atom + 'uri') != owner):
+        raise ValueError('Unexpected public feed')
+    result = {}
+    for row in root.findall(atom + 'entry'):
+        key = row.findtext(yt + 'videoId', '')
+        if not re.fullmatch(r'[A-Za-z0-9_-]{11}', key):
+            continue
+        links = {a.get('href') for a in row.findall(atom + 'link') if a.get('rel') == 'alternate'}
+        if (key in result or row.findtext(yt + 'channelId') != CHANNEL
+                or row.findtext(atom + 'author/' + atom + 'uri') != owner
+                or row.findtext(atom + 'id') != 'yt:video:' + key
+                or not links.intersection({'https://www.youtube.com/watch?v=' + key,
+                                           'https://www.youtube.com/shorts/' + key})):
+            raise ValueError('Inconsistent public feed entry')
+        result[key] = (row.findtext(atom + 'title', ''), row.findtext(atom + 'published', ''))
+    return result
+
+
 def public_item(video_id):
     data = embedded_json(fetch('https://www.youtube.com/watch?v=' + video_id), 'ytInitialPlayerResponse')
     status = data.get('playabilityStatus', {}).get('status')
     details = data.get('videoDetails', {})
     meta = data.get('microformat', {}).get('playerMicroformatRenderer', {})
     if status != 'OK':
-        raise ValueError('Cannot verify public availability for ' + video_id)
+        raise ValueError('playability ' + (status if status in ('LOGIN_REQUIRED', 'ERROR', 'UNPLAYABLE', 'AGE_CHECK_REQUIRED') else 'unknown'))
     if details.get('videoId') != video_id or meta.get('externalChannelId') != CHANNEL:
         raise ValueError('Unexpected video owner for ' + video_id)
     if meta.get('isUnlisted') is not False or details.get('isPrivate') or details.get('isUpcoming'):
         raise ValueError('Video is not confirmed public: ' + video_id)
     published = meta.get('publishDate', '')
+    return make_item(video_id, details.get('title'), published)
+
+
+def make_item(video_id, title, published):
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError('Missing title')
     instant = dt.datetime.fromisoformat(published)
     if instant.tzinfo is None or instant > dt.datetime.now(dt.timezone.utc):
         raise ValueError('Missing or future publish time for ' + video_id)
-    return {'id': video_id, 'title': details['title'], 'published': instant.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat(),
+    return {'id': video_id, 'title': title, 'published': instant.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat(),
             'published_at': instant.astimezone(dt.timezone.utc).isoformat(),
             'url': 'https://www.youtube.com/watch?v=' + video_id,
             'thumb': 'https://i.ytimg.com/vi/' + video_id + '/hqdefault.jpg',
@@ -92,21 +124,43 @@ def main():
     if not set(ids).intersection(items) or len(ids) < old.get('public_playlist_verified_count', 0):
         raise ValueError('Incomplete or unrelated response, preserving snapshot')
     missing = [i for i in ids if i not in items]
-    if not missing and old.get('automatic_updates_enabled') is True:
+    if not missing and old.get('automatic_updates_enabled') is True and old.get('complete_series_verified') is True:
         print('No additions;', len(ids), 'playlist IDs and', len(items), 'archived IDs')
         return
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        for item in pool.map(public_item, missing):
-            items[item['id']] = item
-    if not set(ids).issubset(items):
-        raise ValueError('Unverified IDs')
+    try:
+        feed = channel_items()
+    except (OSError, ValueError, ET.ParseError) as exc:
+        print('::warning::Channel feed unavailable: ' + type(exc).__name__)
+        feed = {}
+    added = 0
+    for key in missing:
+        try:
+            if key in feed:
+                item = make_item(key, *feed[key])
+            else:
+                item = public_item(key)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+            reason = type(exc).__name__
+            if isinstance(exc, urllib.error.HTTPError):
+                reason += ' ' + str(exc.code)
+            elif type(exc) is ValueError and str(exc).startswith('playability '):
+                reason = str(exc)
+            print(f'::warning::Pending {key}: {reason}. Retry on next sync.')
+            continue
+        items[key] = item
+        added += 1
+    if missing and not added:
+        raise ValueError('No new episode verified; snapshot preserved, retry next sync')
+    complete = set(ids).issubset(items)
     new = dict(old, items=sorted(items.values(), key=lambda i: dt.datetime.fromisoformat(i['published_at']), reverse=True),
                fetched_at=dt.datetime.now(dt.timezone.utc).isoformat(),
-               public_playlist_verified_count=len(ids), automatic_updates_enabled=True)
+               public_playlist_verified_count=len(ids) if complete else old.get('public_playlist_verified_count', 0),
+               complete_series_verified=complete, automatic_updates_enabled=True,
+               sync_method='public_playlist_and_channel_feed_or_public_watch')
     temp = DEST.with_suffix('.tmp')
     temp.write_text(json.dumps(new, ensure_ascii=False, indent=2) + '\n')
     temp.replace(DEST)
-    print('Added',len(missing),'total',len(items))
+    print('Added', added, 'pending', len(missing) - added, 'total', len(items))
 
 
 if __name__ == '__main__':
