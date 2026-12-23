@@ -1,6 +1,24 @@
 {
   "items": [
     {
+      "id": "1T-TbKOWGVs",
+      "title": "圣诞厨房",
+      "published": "2026-12-23",
+      "published_at": "2026-12-23T04:00:11+00:00",
+      "url": "https://www.youtube.com/watch?v=1T-TbKOWGVs",
+      "thumb": "https://i.ytimg.com/vi/1T-TbKOWGVs/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
+      "id": "qkZk47CYMNM",
+      "title": "慌啥子嘛",
+      "published": "2026-12-22",
+      "published_at": "2026-12-22T00:00:13+00:00",
+      "url": "https://www.youtube.com/watch?v=qkZk47CYMNM",
+      "thumb": "https://i.ytimg.com/vi/qkZk47CYMNM/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
       "id": "mB4uBaiq7-E",
       "title": "旧列车里，开出一片花海",
       "published": "2026-12-20",
@@ -523,10 +541,10 @@
       "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
     }
   ],
-  "fetched_at": "2026-12-21T16:07:52.352438+00:00",
+  "fetched_at": "2026-12-23T12:48:45.822852+00:00",
   "complete_series_verified": true,
   "automatic_updates_enabled": true,
   "source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE",
-  "sync_method": "public_playlist_and_public_watch_pages",
-  "public_playlist_verified_count": 56
+  "sync_method": "public_playlist_and_channel_feed_or_public_watch",
+  "public_playlist_verified_count": 58
 }
