@@ -5,6 +5,8 @@ This script does not deploy or modify YouTube.
 """
 import xml.etree.ElementTree as ET
 import datetime as dt
+import http.client
+import time
 import json
 import re
 import urllib.request
@@ -19,7 +21,7 @@ DEST = Path(__file__).resolve().parents[1] / 'anna-videos.json'
 
 def fetch(url):
     request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=18) as response:
         return response.read(8_000_000).decode('utf-8')
 
 
@@ -113,42 +115,96 @@ def make_item(video_id, title, published):
             'series_source': SOURCE}
 
 
+RETRIES = (0, 10, 35, 90)
+NETWORK = (OSError, http.client.HTTPException, ET.ParseError)
+
+
+def transient(error):
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (408, 500, 502, 503, 504) and not error.headers.get('Retry-After')
+    return isinstance(error, NETWORK)
+
+
+def reason(error):
+    if isinstance(error, urllib.error.HTTPError):
+        return 'HTTP ' + str(error.code)
+    if type(error) is ValueError and str(error).startswith('playability '):
+        return str(error)
+    return type(error).__name__
+
+
+def attempts(deadline, source):
+    for index, delay in enumerate(RETRIES, 1):
+        if time.monotonic() + delay + 20 > deadline:
+            return
+        if delay:
+            print(f'{source} retry {index}/{len(RETRIES)} after {delay}s', flush=True)
+            time.sleep(delay)
+        yield index
+
+
+def read_playlist(deadline):
+    for attempt in attempts(deadline, 'Playlist'):
+        try:
+            return playlist_ids(fetch(SOURCE))
+        except NETWORK as exc:
+            print('Playlist read failed:', reason(exc))
+            if not transient(exc) or attempt == len(RETRIES):
+                raise
+    raise TimeoutError('Playlist retry budget exhausted')
+
+
+def verify_missing(missing, items, deadline):
+    # Retry the shared public feed, never repeat a login challenge per video.
+    pending = dict.fromkeys(missing, 'time limit')
+    for attempt in attempts(deadline, 'Channel'):
+        if not pending:
+            break
+        retry = True
+        try:
+            feed = channel_items()
+        except NETWORK + (ValueError,) as exc:
+            print('Channel feed unavailable:', reason(exc))
+            retry = transient(exc)
+            feed = {}
+        for key in list(pending):
+            try:
+                if key in feed:
+                    item = make_item(key, *feed[key])
+                elif attempt == 1 and time.monotonic() + 20 < deadline:
+                    item = public_item(key)
+                else:
+                    continue
+            except NETWORK + (ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+                pending[key] = reason(exc)
+                print(f'Unverified {key}: {pending[key]}')
+                continue
+            items[key] = item
+            del pending[key]
+        if not retry or not pending:
+            break
+    for key, why in pending.items():
+        print(f'::warning::Pending {key}: {why}. Retry on next sync.')
+    return len(missing) - len(pending)
+
+
 def main():
+    deadline = time.monotonic() + 350
+    print('Anna sync: bounded feed recovery v2')
     old = json.loads(DEST.read_text())
     if old['source'] != SOURCE or not old['items']:
         raise ValueError('Unexpected baseline')
     items = {item['id']: item for item in old['items']}
     if len(items) != len(old['items']):
         raise ValueError('Duplicate baseline ID')
-    ids = playlist_ids(fetch(SOURCE))
+    ids = read_playlist(deadline)
     if not set(ids).intersection(items) or len(ids) < old.get('public_playlist_verified_count', 0):
         raise ValueError('Incomplete or unrelated response, preserving snapshot')
     missing = [i for i in ids if i not in items]
     if not missing and old.get('automatic_updates_enabled') is True and old.get('complete_series_verified') is True:
         print('No additions;', len(ids), 'playlist IDs and', len(items), 'archived IDs')
         return
-    try:
-        feed = channel_items()
-    except (OSError, ValueError, ET.ParseError) as exc:
-        print('::warning::Channel feed unavailable: ' + type(exc).__name__)
-        feed = {}
-    added = 0
-    for key in missing:
-        try:
-            if key in feed:
-                item = make_item(key, *feed[key])
-            else:
-                item = public_item(key)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
-            reason = type(exc).__name__
-            if isinstance(exc, urllib.error.HTTPError):
-                reason += ' ' + str(exc.code)
-            elif type(exc) is ValueError and str(exc).startswith('playability '):
-                reason = str(exc)
-            print(f'::warning::Pending {key}: {reason}. Retry on next sync.')
-            continue
-        items[key] = item
-        added += 1
+    added = verify_missing(missing, items, deadline) if missing else 0
     if missing and not added:
         raise ValueError('No new episode verified; snapshot preserved, retry next sync')
     complete = set(ids).issubset(items)
