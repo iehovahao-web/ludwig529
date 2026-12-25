@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "id": "ZmdO_xIf0Mg",
+      "title": "浴室里的临时演唱会",
+      "published": "2026-12-25",
+      "published_at": "2026-12-25T00:00:07+00:00",
+      "url": "https://www.youtube.com/watch?v=ZmdO_xIf0Mg",
+      "thumb": "https://i.ytimg.com/vi/ZmdO_xIf0Mg/hqdefault.jpg",
+      "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
+    },
+    {
       "id": "1T-TbKOWGVs",
       "title": "圣诞厨房",
       "published": "2026-12-23",
@@ -541,10 +550,10 @@
       "series_source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE"
     }
   ],
-  "fetched_at": "2026-12-23T12:48:45.822852+00:00",
+  "fetched_at": "2026-12-25T18:58:41.553534+00:00",
   "complete_series_verified": true,
   "automatic_updates_enabled": true,
   "source": "https://www.youtube.com/playlist?list=PLEBUD8yO9qkE",
   "sync_method": "public_playlist_and_channel_feed_or_public_watch",
-  "public_playlist_verified_count": 58
+  "public_playlist_verified_count": 59
 }
