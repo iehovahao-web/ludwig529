@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-site="japan"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* 春節首頁：UTC 2027-01-02 00:00 接在新年首頁 ../newyear/ 之後，到 2027-02-11 00:00（正月初六）結束 */
+window.NY = (function () {
+  var from = 1798848000000, to = 1802304000000, film = 1802304000000 /* 影片按鈕目前不顯示 */, live = /(^|\.)heylc\.me$/.test(location.hostname);
+  function open() { var t = Date.now(); return !live || (t >= from && t < to) }
+  function next() { var t = Date.now(); return t >= 1798675200000 && t < from ? '../newyear/' : '../' }
+  if (!open()) location.replace(next());
+  return { live: live, open: open, next: next, film: film };
+})();
+</script>
+<title>百年星光 · Ludwig Cheung</title>
+<meta name="description" content="打開時間膠囊，看煙花，寫一張羊年春節賀卡寄給朋友。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="百年星光 · 羊年春節賀卡">
+<meta property="og:description" content="新年快樂，春節快樂。打開時間膠囊，寫一張羊年賀卡寄給朋友。 / Open the time capsule and send a Spring Festival card.">
+<meta property="og:url" content="https://japan.heylc.me/spring/">
+<meta property="og:image" content="https://japan.heylc.me/spring/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://japan.heylc.me/">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#071A33">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@font-face{font-family:"CG";src:url(cg.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"YB";src:url(yb.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#060a1e;--ink:#fff8e8;--dim:#b9cde2;--gold:#ffd68c;--panel:#0b1830;--btn:#13264acc;--night:#14203a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Serif TC","Noto Serif","Songti TC","PMingLiU",Georgia,serif}
+:lang(ja) body,body:lang(ja){font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+:lang(ko) body,body:lang(ko){font-family:"Noto Serif KR","AppleMyungjo","Batang",serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;padding:0 12px;border-radius:10px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.en{font-family:"CG","Noto Serif TC",serif}
+#v{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 0 16px;pointer-events:none}
+header>*{pointer-events:auto}
+header>div{flex:1;padding-top:3px;pointer-events:none;text-shadow:0 1px 10px #020612}
+h1{margin:0;font-size:19px;line-height:1.25;letter-spacing:.10em;text-wrap:balance}
+h1:lang(en),h1:lang(es),h1:lang(de),h1:lang(it){font:600 18px/1.1 "CG",Georgia,serif;letter-spacing:.01em}
+#n{display:block;font-size:16px;line-height:1.3;color:var(--gold)}
+#lang{width:var(--w,96px);flex:none;height:44px;border:0;border-radius:10px;padding:0 24px 0 30px;font-size:14px;font-weight:600;appearance:none;-webkit-appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9cde2' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18'/%3E%3C/svg%3E") 8px 50%/17px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23b9cde2' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") calc(100% - 8px) 50%/9px no-repeat,#0b1830b3}
+#lang option{color:#14203a;background:#fff}
+#enter{flex:none;display:flex;align-items:center;height:44px;padding:0 14px;border-radius:10px;background:var(--gold);color:var(--night);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}
+#dock{position:fixed;inset:auto 0 0;padding:0 14px max(10px,env(safe-area-inset-bottom));text-align:center;max-width:720px;margin:auto}
+#info{transition:opacity .4s;text-shadow:0 1px 10px #020612,0 0 3px #020612}
+#m{font-size:24px;font-weight:700;line-height:1.25;display:flex;gap:4px 12px;justify-content:center;align-items:baseline;flex-wrap:wrap}
+#y{color:var(--gold);font-size:33px;font-weight:600;line-height:1}
+#e{font-size:15px;color:var(--dim);min-height:46px;margin:2px auto 0;max-width:38em;text-wrap:balance}
+#e a{color:var(--gold);white-space:nowrap}
+.line{display:flex;align-items:center;gap:4px}
+.line button{font-size:15px;color:var(--gold);flex:none;padding:0 8px}
+#r{flex:1;appearance:none;-webkit-appearance:none;height:44px;background:none;margin:0;min-width:60px}
+#r::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#ffd68c var(--p,0%),#33507a var(--p,0%))}
+#r::-moz-range-track{height:4px;border-radius:4px;background:#33507a}
+#r::-moz-range-progress{height:4px;border-radius:4px;background:#ffd68c}
+#r::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--ink);box-shadow:0 0 16px 4px #ffd68c99}
+#r::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 16px 4px #ffd68c99}
+nav{display:flex;gap:6px}
+nav button{flex:1 1 auto}
+nav button,#cardbar button{padding:4px;font-size:15px;line-height:1.2;background:var(--btn);font-weight:600}
+:lang(ko){word-break:keep-all}
+nav button[aria-pressed=true]{background:#274579;color:var(--gold)}
+:lang(en) nav button,:lang(es) nav button,:lang(de) nav button,:lang(it) nav button{font-size:clamp(12.5px,3.4vw,15px)}
+body.card #info,body.card .line,body.card #n{display:none}
+body.fw #info{opacity:0;pointer-events:none}
+#cardbar{display:none;gap:6px;margin-bottom:6px}
+body.card #cardbar{display:flex}
+#cardbar button{flex:1;font-size:14px;text-wrap:balance}
+#cardbar .go{background:var(--gold);color:var(--night)}
+#msg{font-size:15px;color:var(--ink);min-height:23px;text-shadow:0 1px 8px #020612;margin-bottom:4px}
+dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:min(560px,100vw);max-width:none;height:min(720px,86dvh);max-height:none;border-radius:18px;margin:auto}
+dialog.auto{height:auto;max-height:92dvh}
+dialog::backdrop{background:#02060fcc}
+dialog>div{height:100%;display:flex;flex-direction:column;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+dialog h2{margin:0;font-size:21px;flex:1}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#q{width:100%;height:46px;padding:0 14px;border:1px solid #35507c;border-radius:10px;background:#071124;font-size:16px}
+#ol{overflow-y:auto;flex:1;margin:10px 0 0;padding:0;list-style:none}
+#ol button{display:grid;grid-template-columns:46px 1fr;gap:0 12px;width:100%;text-align:start;padding:9px 4px;border-radius:0;border-bottom:1px solid #1b2f52;line-height:1.45}
+#ol b{color:var(--gold);font-size:19px;line-height:1.3;grid-row:span 2}
+#ol small{font-size:14px;color:var(--dim)}
+#from{font-size:14px;color:var(--dim);margin:10px 0 0}#from a{color:var(--gold)}
+video{background:#02060f;border-radius:10px}
+#film-v{flex:1;min-height:0;width:100%}
+label{display:block;font-size:14px;color:var(--dim);margin-top:10px}
+label span{display:block;margin-bottom:5px}
+label input,label textarea,#lk{width:100%;padding:10px 12px;border:1px solid #35507c;border-radius:10px;background:#071124;color:var(--ink);font-size:16px;resize:none;display:block}
+#need{color:var(--gold);font-size:15px;min-height:23px;margin:10px 0 0}
+.two{display:flex;gap:8px;margin-top:4px}
+.two button,#keep{flex:1;background:#1a3158;font-weight:700}
+.two .go,#keep{background:var(--gold);color:var(--night)}
+#do>div{align-items:center}#do .bar{align-self:stretch}
+#oi,#ov{max-width:100%;max-height:62dvh;border-radius:10px;-webkit-touch-callout:default}
+#hold{margin:8px 0;font-size:14px;color:var(--dim)}#keep{align-self:stretch;flex:none;margin-top:8px}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:18px 18px 0 0;width:100vw}}
+@media(max-width:520px){#lang{width:44px;padding:0;color:transparent;background-position:50% 50%,200% 50%;background-size:19px,9px}#lang option{color:#14203a}}
+@media(max-height:620px){#e{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<canvas id="v" data-a="a1" role="img" aria-label="時間膠囊。拖動可旋轉，輕點名字可查看里程碑"></canvas>
+<header><div><h1 data-t="t">百年星光</h1><span id="n" class="en">1 / 602</span></div><select id="lang" data-a="a3" aria-label="語言"></select><a id="enter" href="../#top">進入官網</a></header>
+<div id="dock">
+ <div id="msg" role="status"></div>
+ <div id="cardbar"><button id="write" data-t="write">寫賀卡</button><button id="send" class="go" data-t="send">寄給朋友</button><button id="pic" data-t="pic">存圖片</button><button id="vid" data-t="vid">存影片</button></div>
+ <div id="info"><div id="m"><span id="y" class="en">1928</span><span id="t"></span></div><div id="e"></div></div>
+ <div class="line"><button id="prev" data-t="prev">上一個</button><input id="r" type="range" min="0" max="601" value="0" data-a="a2" aria-label="時間軸"><button id="next" data-t="next">下一個</button></div>
+ <nav><button id="play" aria-pressed="false">播放</button><button id="fire" aria-pressed="false" data-t="fire">煙花</button><button id="card" aria-pressed="false" data-t="card">賀卡</button><button id="list" data-t="list">名單</button><button id="film" data-t="film">影片</button></nav>
+</div>
+<dialog id="dl" data-a="list"><div><div class="bar"><h2 data-t="hl">602 個名字</h2><button data-x data-t="close">關閉</button></div><input id="q" type="search" data-p="ph" data-a="ph"><ul id="ol"></ul><p id="from"><span data-t="from">里程碑資料：</span><a href="https://lencx.me/ai-tree/" target="_blank" rel="noopener">lencx</a>（<a href="CREDITS.txt" target="_blank" rel="noopener" data-t="mit">MIT 授權</a>）</p></div></dialog>
+<dialog id="df" data-a="hf"><div><div class="bar"><h2 data-t="hf">春節影片</h2><button data-x data-t="close">關閉</button></div><video id="film-v" src="https://heylc.me/spring/film.mp4" controls playsinline preload="none"></video></div></dialog>
+<dialog id="ed" class="auto" data-a="he"><div><div class="bar"><h2 data-t="he">寫一張賀卡</h2><button data-x data-t="close">關閉</button></div>
+<label><span data-t="f1">標題</span><input id="c1" maxlength="32" autocomplete="off"></label>
+<label><span data-t="f2">祝福</span><textarea id="c2" rows="2" maxlength="90"></textarea></label>
+<label><span data-t="f3">署名</span><input id="c3" maxlength="24" autocomplete="name" data-p="p3"></label>
+<p id="need" role="status"></p><div class="two"><button data-x data-t="done">看看效果</button><button id="go" class="go" data-t="send">寄給朋友</button></div></div></dialog>
+<dialog id="dk" class="auto" data-a="link"><div><div class="bar"><h2 data-t="send">寄給朋友</h2><button data-x data-t="close">關閉</button></div><label><span data-t="link"></span><input id="lk" readonly></label></div></dialog>
+<dialog id="do" class="auto" data-a="out"><div><div class="bar"><h2 data-t="out">賀卡做好了</h2><button data-x data-t="close">關閉</button></div><img id="oi" alt="" hidden><video id="ov" controls loop playsinline hidden></video><p id="hold" data-t="hold"></p><button id="keep" data-t="save">儲存</button></div></dialog>
+<script src="lang.js?v=f239786484"></script><script src="app.js?v=443a86e3fa"></script>
+</body></html>
