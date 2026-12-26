@@ -20,7 +20,7 @@ const SERIF = { zh: '"Noto Serif TC","Songti TC","PMingLiU"', ja: '"Noto Serif J
 const serif = () => (SERIF[lang] || '"CG","Noto Serif"') + ',serif';
 
 /* ---------- 狀態 ---------- */
-let MS = [], EN = null, idx = 0, yaw = .3, vy = 0, goal = null, mode = 'cap', FT = 1, LV = .5, lid = 0, zF = 0, zC = 0, playing = false;
+let MS = [], TR = {}, idx = 0, yaw = .3, vy = 0, goal = null, mode = 'cap', FT = 1, LV = .5, lid = 0, zF = 0, zC = 0, playing = false;
 let W = 1, HH = 1, dpr = 1, cap = 2, recording = false, year = 1928, glint = 0, hello = 0, show = 0, showT = 0;
 const card = { t: '', w: '', n: 'Ludwig Cheung', own: false, from: false };   // own: 訪客自己寫的, from: 朋友寄來的
 
@@ -157,7 +157,7 @@ function atlas() {
     }); y += h
   }
 }
-const label = i => lang === 'zh' || !EN ? MS[i][1] : EN[i][0], note = i => lang === 'zh' || !EN ? MS[i][2] : EN[i][1], org = i => lang === 'zh' || !EN ? MS[i][3] : EN[i][2];
+const word = (i, k) => (lang !== 'zh' && (TR[lang] || TR.en)?.[i][k]) || MS[i][k + 1], label = i => word(i, 0), note = i => word(i, 1), org = i => word(i, 2);
 const V = []; let hit = [];
 function drawNames(dt) {
   hit = []; const ord = [[], [], [], []]; let top = .45;
@@ -360,7 +360,7 @@ addEventListener('keydown', e => { if (e.target.matches('input,textarea,select')
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close() }); d.addEventListener('close', () => { for (const v of d.querySelectorAll('video')) v.pause() }) });
 function fillList() {
   const q = $('q').value.trim().toLowerCase(), rows = MS.map((m, i) => [m, i]).filter(([m, i]) => !q || [m[0], m[1], m[2], m[3], m[9], label(i), note(i), org(i)].join(' ').toLowerCase().includes(q));
-  $('ol').replaceChildren(...rows.map(([m, i]) => { const l = document.createElement('li'), b = document.createElement('button'), y = document.createElement('b'), n = document.createElement('span'), s = document.createElement('small'); y.className = 'en'; y.textContent = m[0]; n.textContent = label(i); s.textContent = note(i); b.append(y, n, s); b.onclick = () => { $('dl').close(); stop(); setMode('cap'); go(i) }; l.append(b); return l }));
+  $('ol').replaceChildren(...rows.map(([m, i]) => { const l = document.createElement('li'), b = document.createElement('button'), y = document.createElement('b'), n = document.createElement('span'), s = document.createElement('small'); y.textContent = m[0]; n.textContent = label(i); s.textContent = note(i); b.append(y, n, s); b.onclick = () => { $('dl').close(); stop(); setMode('cap'); go(i) }; l.append(b); return l }));
   if (!rows.length) { const l = document.createElement('li'); l.textContent = S.none; $('ol').append(l) }
 }
 $('list').onclick = () => { stop(); fillList(); $('dl').showModal(); $('ol').children[idx]?.scrollIntoView({ block: 'center' }) }; $('q').oninput = fillList;
@@ -373,7 +373,7 @@ const unpack = s => { try { const a = JSON.parse(new TextDecoder().decode(Uint8A
 const mine = () => [lang, card.t === S.g ? '' : card.t, card.w === S.w ? '' : card.w || (card.own ? ' ' : ''), card.n];
 const home = () => window.NY.live ? location.origin + location.pathname : JP ? 'https://japan.heylc.me/spring/' : 'https://heylc.me/spring/';
 function read(h) { const a = h.startsWith('#c=') && unpack(h.slice(3)); if (!a) return false; if (L[a[0]] && !saved()) setLang(a[0], true); card.t = clean(a[1], LIM[0]); card.w = a[2] === ' ' ? '' : clean(a[2], LIM[1]) || L[a[0]]?.w || S.w; if (!card.t) card.t = L[a[0]]?.g || S.g; card.n = clean(a[3], LIM[2]); card.own = false; card.from = true; return true }
-function bar() { const f = card.from; $('write').textContent = f ? S.back : S.write; $('write').classList.toggle('go', f); $('send').hidden = f }
+function bar() { const f = card.from; $('write').textContent = f ? S.back : S.write; $('send').hidden = f }
 function form(note = '') { $('c1').value = card.own ? card.t : S.g; $('c2').value = card.own ? card.w : S.w; $('c3').value = card.own ? card.n : ''; $('need').textContent = note; $('ed').showModal(); if (note) $('c3').focus() }
 function take() { card.t = clean($('c1').value, LIM[0]); card.w = clean($('c2').value.replace(/\n/g, ' '), LIM[1]); card.n = clean($('c3').value, LIM[2]); card.own = true; card.from = false; fonts(card.t + card.w + card.n); bar() }
 $('write').onclick = () => form(); $('ed').addEventListener('close', () => { if (card.own || $('c3').value.trim() || $('c1').value !== S.g || $('c2').value !== S.w) take() });
@@ -385,7 +385,7 @@ async function send() {
 }
 $('send').onclick = send; $('go').onclick = () => { take(); if (!card.n) { $('need').textContent = S.need; $('c3').focus(); return } $('ed').close(); send() };
 let blob = null, bname = '', burl = '';
-const enter = () => { recording = true; W = cv.width = 1080; HH = cv.height = 1920; gc.width = W; gc.height = HH; dpr = 2; bursts = []; rockets = []; names = [] }, leave = () => { recording = false; size() }, wait = t => new Promise(r => setTimeout(r, t));
+const enter = () => { const b = $('still'); b.width = W >> 1; b.height = HH >> 1; b.getContext('2d').drawImage(cv, 0, 0, b.width, b.height); b.hidden = false; document.body.classList.add('rec'); recording = true; W = cv.width = 1080; HH = cv.height = 1920; gc.width = W; gc.height = HH; dpr = 2; bursts = []; rockets = []; names = [] }, leave = () => { recording = false; $('still').hidden = true; document.body.classList.remove('rec'); size() }, wait = t => new Promise(r => setTimeout(r, t));
 function done(b, name) { blob = b; bname = name; if (burl) URL.revokeObjectURL(burl); burl = URL.createObjectURL(b); const v = b.type.startsWith('video'); $('oi').hidden = v; $('ov').hidden = !v; if (v) { $('ov').src = burl; $('ov').play().catch(() => { }) } else $('oi').src = burl; $('hold').hidden = v; $('do').showModal() }
 async function keep() {
   const f = new File([blob], bname, { type: blob.type });
@@ -412,14 +412,14 @@ const saved = () => { try { const v = new URLSearchParams(location.search).get('
 const loadedFonts = {};
 function fonts(extra = '') {
   const fam = { zh: 'Noto+Serif+TC', ja: 'Noto+Serif+JP', ko: 'Noto+Serif+KR' }[lang] || 'Noto+Serif';
-  if (!loadedFonts[fam]) { loadedFonts[fam] = 1; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=Inter:wght@700&family=${fam}:wght@600;700&display=swap`; l.onload = () => fonts(); document.head.append(l); return }
+  if (!loadedFonts[fam]) { loadedFonts[fam] = 1; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter:wght@700&family=${{ ja: 'Noto+Sans+JP', ko: 'Noto+Sans+KR' }[lang] || 'Noto+Sans+TC'}:wght@400;700;900&family=${fam}:wght@600;700&display=swap`; l.onload = () => fonts(); document.head.append(l); return }
   const F = document.fonts, s = NAMES.map(n => n[1]).join('') + S.g + S.w + extra; F?.load(`700 40px ${SERIF[lang] || '"Noto Serif"'}`, s).catch(() => { }); F?.load('600 40px "CG"', S.g + extra).catch(() => { }); F?.load('400 40px "YB"', '新年快樂春節羊大吉').catch(() => { }); F?.load('700 40px Inter').then(atlas).catch(() => { })
 }
 async function setLang(c, quiet) {
   lang = L[c] ? c : 'zh'; S = L[lang]; document.documentElement.lang = S.html; document.title = `${S.t} · Ludwig Cheung`; if (!quiet) try { localStorage.setItem(KEY, lang) } catch { }
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = S[e.dataset.t]); document.querySelectorAll('[data-p]').forEach(e => e.placeholder = S[e.dataset.p]); document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', S[e.dataset.a]));
   $('enter').textContent = S.enter[+JP]; $('lang').value = lang; ac.font = '600 14px sans-serif'; $('lang').style.setProperty('--w', Math.ceil(ac.measureText(S.name).width) + 60 + 'px'); setPlay(playing); bar(); fonts(card.t + card.w + card.n);
-  if (lang !== 'zh' && !EN) { try { EN = await (await fetch('en.json')).json() } catch { } }
+  if (lang !== 'zh' && !TR[lang]) { const l = lang; for (const f of [l, 'en']) try { TR[f] ??= await (await fetch(f + '.json')).json(); break } catch { } if (l !== lang) return }
   if (MS.length) { atlas(); go(idx, true) } requestAnimationFrame(measure)
 }
 $('lang').append(...Object.keys(L).map(k => { const o = document.createElement('option'); o.value = k; o.textContent = L[k].name; o.lang = L[k].html; return o })); $('lang').onchange = e => { setLang(e.target.value); if (!card.own && !card.from) { card.t = card.w = '' } };
